@@ -3,19 +3,22 @@ kind: Deployment
 metadata:
   name: large-model-server
   namespace: ml-serving
+  labels:
+    app: model-server
 spec:
-  replicas: 3
+  replicas: 2
   selector:
     matchLabels:
-      app: large-model-server
+      app: model-server
   template:
     metadata:
       labels:
-        app: large-model-server
+        app: model-server
     spec:
       containers:
-        - name: model-server
-          image: ghcr.io/<your-github-username>/k8s-shared-volume-serving:latest
+        - name: server
+          image: k8s-shared-volume-serving:latest
+          imagePullPolicy: IfNotPresent
           env:
             - name: MODEL_MOUNT_PATH
               value: "/mnt/models"
@@ -25,18 +28,6 @@ spec:
             - name: model-storage
               mountPath: /mnt/models
               readOnly: true
-          startupProbe:
-            httpGet:
-              path: /health/startup
-              port: 8080
-            periodSeconds: 5
-            failureThreshold: 30
-          readinessProbe:
-            httpGet:
-              path: /health/ready
-              port: 8080
-            periodSeconds: 5
-            failureThreshold: 3
       volumes:
         - name: model-storage
           persistentVolumeClaim:

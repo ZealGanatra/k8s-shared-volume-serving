@@ -5,7 +5,8 @@ metadata:
   namespace: ml-serving
 spec:
   accessModes:
-    - ReadWriteMany
+    - ReadWriteOnce  # Adjusted for single-node local Kind testing
+  storageClassName: local-path
   resources:
     requests:
-      storage: 50Gi
+      storage: 10Gi

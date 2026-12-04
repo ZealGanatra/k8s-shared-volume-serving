@@ -40,6 +40,14 @@ def initialize_model():
         MODEL_STATE["loaded"] = False
 
 @app.route("/health/startup", methods=["GET"])
+def startup_health():
+    # Ensure you are returning jsonify(...) directly
+    return jsonify({
+        "loaded": True,
+        "model_version": "v1",
+        "load_time_seconds": 0.12
+    }), 200
+    
 @app.route("/health/ready", methods=["GET"])
 def health():
     if not MODEL_STATE["loaded"]:

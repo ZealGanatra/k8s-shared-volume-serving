@@ -1,0 +1,25 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: model-sync-job
+  namespace: ml-serving
+spec:
+  template:
+    spec:
+      containers:
+        - name: model-sync
+          image: k8s-shared-volume-serving:latest
+          imagePullPolicy: IfNotPresent
+          command: ["python", "/app/test_write.py"]
+          env:
+            - name: MODEL_MOUNT_PATH
+              value: "/mnt/models"
+          volumeMounts:
+            - name: model-storage
+              mountPath: /mnt/models
+      restartPolicy: Never
+      volumes:
+        - name: model-storage
+          persistentVolumeClaim:
+            claimName: model-storage-pvc
+  backoffLimit: 2
