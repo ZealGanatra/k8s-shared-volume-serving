@@ -6,32 +6,7 @@ A robust, production-grade architecture for serving machine learning models on K
 
 ## Architecture Overview
 
-```text
-+-------------------------------------------------------+
-|                 Kubernetes Cluster                    |
-|                                                       |
-|   +------------------+         +------------------+   |
-|   |  Model Sync Job  |         | Serving Pod 1    |   |
-|   |  (Writer Pod)    |         | (Read-Only)      |   |
-|   +--------+---------+         +--------+---------+   |
-|            |                            |             |
-|            v                            v             |
-|   +----------------------------------------------+    |
-|   |           Shared PersistentVolume            |    |
-|   |         (/mnt/models/v1, LATEST)             |    |
-|   +----------------------------------------------+    |
-|                                         ^             |
-|                                         |             |
-|                                +--------+---------+   |
-|                                | Serving Pod 2    |   |
-|                                | (Read-Only)      |   |
-|                                +------------------+   |
-+-------------------------------------------------------+
-```
-
-1. **The Writer (`Job`)**: Periodically spins up, mounts the shared volume with write permissions, downloads or generates new model artifacts into a timestamped directory (e.g., `/mnt/models/v2`), and updates the atomic `LATEST` pointer.
-2. **The Readers (`Deployment`)**: Multiple Flask serving replicas mount the exact same volume concurrently in **read-only mode**. They load the active model version dynamically based on the `LATEST` pointer without downtime or restart loops.
-
+Work In Progress
 ---
 
 ## Repository Structure
