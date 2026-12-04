@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: large-model-server
+  namespace: ml-serving
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: large-model-server
+  template:
+    metadata:
+      labels:
+        app: large-model-server
+    spec:
+      containers:
+        - name: model-server
+          image: ghcr.io/<your-github-username>/k8s-shared-volume-serving:latest
+          env:
+            - name: MODEL_MOUNT_PATH
+              value: "/mnt/models"
+          ports:
+            - containerPort: 8080
+          volumeMounts:
+            - name: model-storage
+              mountPath: /mnt/models
+              readOnly: true
+          startupProbe:
+            httpGet:
+              path: /health/startup
+              port: 8080
+            periodSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8080
+            periodSeconds: 5
+            failureThreshold: 3
+      volumes:
+        - name: model-storage
+          persistentVolumeClaim:
+            claimName: model-storage-pvc
